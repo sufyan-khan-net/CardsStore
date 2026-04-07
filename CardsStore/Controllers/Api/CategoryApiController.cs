@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CardsStore.Controllers.Api
 {
     [Route("api/[controller]")]
-    [ApiController]
+    
     public class CategoryApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -17,12 +17,15 @@ namespace CardsStore.Controllers.Api
         }
 
         [HttpPost]
-        public IActionResult AddCategory(Category Add)
+        public IActionResult AddCategory([FromBody] Category Add)
         {
+            if (Add == null)
+                return BadRequest("Invalid data");
+
             _context.Categories.Add(Add);
             _context.SaveChanges();
-            return Ok(Add);
 
+            return Ok(Add);
         }
         [HttpGet]
         public IActionResult GetAllCategories()
