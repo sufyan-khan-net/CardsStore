@@ -4,19 +4,16 @@ using CardsStore.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace CardsStore.Data.Migrations
+namespace CardsStore.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260406174018_first")]
-    partial class first
+    partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -24,6 +21,149 @@ namespace CardsStore.Data.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("CardsStore.Models.Card", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImageUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsFavorite")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsHot")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RarityBadge")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ShortDescription")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("Cards");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoryId = 2,
+                            ImageUrl = "https://example.com/blue-eyes.jpg",
+                            IsFavorite = false,
+                            IsHot = true,
+                            Price = 50.00m,
+                            RarityBadge = "Ultra Rare",
+                            ShortDescription = "Powerful dragon",
+                            Title = "Blue-Eyes White Dragon"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoryId = 1,
+                            ImageUrl = "https://example.com/dark-magician.jpg",
+                            IsFavorite = true,
+                            IsHot = false,
+                            Price = 30.00m,
+                            RarityBadge = "Rare",
+                            ShortDescription = "Classic magician",
+                            Title = "Dark Magician"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoryId = 3,
+                            ImageUrl = "https://example.com/mirror-force.jpg",
+                            IsFavorite = false,
+                            IsHot = false,
+                            Price = 20.00m,
+                            RarityBadge = "Common",
+                            ShortDescription = "Trap card",
+                            Title = "Mirror Force"
+                        });
+                });
+
+            modelBuilder.Entity("CardsStore.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CardCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GradientClass")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IconPath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CardCount = 0,
+                            Description = "Magical cards",
+                            GradientClass = "magic-gradient",
+                            IconPath = "",
+                            Name = "Magic"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CardCount = 0,
+                            Description = "Monster cards",
+                            GradientClass = "monster-gradient",
+                            IconPath = "",
+                            Name = "Monster"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CardCount = 0,
+                            Description = "Trap cards",
+                            GradientClass = "trap-gradient",
+                            IconPath = "",
+                            Name = "Trap"
+                        });
+                });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -227,6 +367,17 @@ namespace CardsStore.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("CardsStore.Models.Card", b =>
+                {
+                    b.HasOne("CardsStore.Models.Category", "Category")
+                        .WithMany("Cards")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -276,6 +427,11 @@ namespace CardsStore.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CardsStore.Models.Category", b =>
+                {
+                    b.Navigation("Cards");
                 });
 #pragma warning restore 612, 618
         }

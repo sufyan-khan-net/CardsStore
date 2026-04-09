@@ -18,6 +18,12 @@ namespace CardsStore.Controllers
             return View();
         }
 
+        public IActionResult Cards(int? categoryId)
+        {
+            ViewData["CategoryId"] = categoryId;
+            return View();
+        }
+
         public IActionResult Privacy()
         {
             return View();

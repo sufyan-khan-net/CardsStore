@@ -1,0 +1,168 @@
+@{
+    ViewData["Title"] = "Cards";
+    var categoryId = ViewData["CategoryId"] as int?;
+}
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Cards @if (categoryId.HasValue) { <small>for Category @(categoryId)</small> }</h1>
+    <div class="mb-4">
+        <button id="add-card-btn" class="btn btn-success">Add New Card</button>
+        <a href="/" class="btn btn-secondary">Back to Categories</a>
+    </div>
+    <div id="cards-container" class="row">
+        <!-- Cards will be loaded here -->
+    </div>
+</div>
+
+<!-- Add Card Modal -->
+<div class="modal fade" id="addCardModal" tabindex="-1" aria-labelledby="addCardModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCardModalLabel">Add New Card</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="add-card-form">
+                    <div class="mb-3">
+                        <label for="card-title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="card-title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="card-description" class="form-label">Short Description</label>
+                        <textarea class="form-control" id="card-description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="card-price" class="form-label">Price</label>
+                        <input type="number" step="0.01" class="form-control" id="card-price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="card-image" class="form-label">Image URL</label>
+                        <input type="url" class="form-control" id="card-image">
+                    </div>
+                    <div class="mb-3">
+                        <label for="card-rarity" class="form-label">Rarity Badge</label>
+                        <input type="text" class="form-control" id="card-rarity">
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="card-hot">
+                        <label class="form-check-label" for="card-hot">Is Hot</label>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="card-favorite">
+                        <label class="form-check-label" for="card-favorite">Is Favorite</label>
+                    </div>
+                    <div class="mb-3">
+                        <label for="card-category" class="form-label">Category</label>
+                        <select class="form-control" id="card-category" required>
+                            <!-- Categories will be loaded here -->
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="save-card-btn">Save Card</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadCategoriesForSelect();
+            loadCards();
+
+            $('#add-card-btn').click(function() {
+                $('#addCardModal').modal('show');
+            });
+
+            $('#save-card-btn').click(function() {
+                addCard();
+            });
+        });
+
+        function loadCategoriesForSelect() {
+            $.get('/api/CategoryApi', function(data) {
+                $('#card-category').empty();
+                data.forEach(function(category) {
+                    $('#card-category').append(`<option value="${category.id}">${category.name}</option>`);
+                });
+                @if (categoryId.HasValue)
+                {
+                    <text>$('#card-category').val(@categoryId);</text>
+                }
+            });
+        }
+
+        function loadCards() {
+            var url = '/api/CardApi';
+            @if (categoryId.HasValue)
+            {
+                <text>url += '/@categoryId';</text>
+            }
+            console.log('Loading cards from:', url);
+            $.get(url, function(data) {
+                console.log('Received data:', data);
+                $('#cards-container').empty();
+                if (data.length === 0) {
+                    $('#cards-container').append('<p>No cards found.</p>');
+                    return;
+                }
+                data.forEach(function(card) {
+                    var cardHtml = `
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                ${card.imageUrl ? `<img src="${card.imageUrl}" class="card-img-top" alt="${card.title}">` : ''}
+                                <div class="card-body">
+                                    <h5 class="card-title">${card.title}</h5>
+                                    <p class="card-text">${card.shortDescription || ''}</p>
+                                    <p class="card-text"><strong>Price: $${card.price}</strong></p>
+                                    ${card.rarityBadge ? `<span class="badge bg-secondary">${card.rarityBadge}</span>` : ''}
+                                    ${card.isHot ? '<span class="badge bg-danger">Hot</span>' : ''}
+                                    ${card.isFavorite ? '<span class="badge bg-warning">Favorite</span>' : ''}
+                                    <p class="card-text"><small class="text-muted">Category: ${card.category ? card.category.name : 'N/A'}</small></p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    $('#cards-container').append(cardHtml);
+                });
+            }).fail(function(xhr, status, error) {
+                console.error('Error loading cards:', status, error);
+                $('#cards-container').empty().append('<p>Error loading cards. Please try again.</p>');
+            });
+        }
+
+   function addCard() {
+    var card = {
+        title: $('#card-title').val(),
+        shortDescription: $('#card-description').val(),
+        price: parseFloat($('#card-price').val()),
+        imageUrl: $('#card-image').val(),
+        rarityBadge: $('#card-rarity').val(),
+        isHot: $('#card-hot').is(':checked'),
+        isFavorite: $('#card-favorite').is(':checked'),
+        categoryId: parseInt($('#card-category').val())
+    };
+
+    $.ajax({
+        url: '/api/CardApi',
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(card),
+        success: function () {
+            $('#addCardModal').modal('hide');
+            $('#add-card-form')[0].reset();
+            loadCards();
+        },
+        error: function (err) {
+            console.error("ERROR:", err.responseText);
+        }
+    });
+}
+   
+
+        </script>
+}

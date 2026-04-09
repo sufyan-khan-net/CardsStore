@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CardsStore.Controllers.Api
 {
     [Route("api/[controller]")]
-    [ApiController]
+    
     public class CardApiController : ControllerBase
     {
         private readonly ApplicationDbContext _context;
@@ -18,29 +18,61 @@ namespace CardsStore.Controllers.Api
             _context = context;
         }
         [HttpPost]
-        public IActionResult AddCard(Card Add)
+        public IActionResult AddCard([FromBody]Card Add)
         {
             _context.Cards.Add(Add);
             _context.SaveChanges();
             return Ok(Add);
         }
         [HttpGet]
-        public IActionResult GetAllCards()
+        public IActionResult GetCards()
         {
-            var data = _context.Cards
-            .Include(c => c.Category)
-            .ToList();
+            var cards = _context.Cards
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Title,
+                    c.ShortDescription,
+                    c.Price,
+                    c.ImageUrl,
+                    c.RarityBadge,
+                    c.IsHot,
+                    c.IsFavorite,
+                    Category = new
+                    {
+                        c.Category.Id,
+                        c.Category.Name
+                    }
+                })
+                .ToList();
 
-            return Ok(data);
+            return Ok(cards);
+        }
+        [HttpGet("{id}")]
         
-    }
-        [HttpGet]
-        public IActionResult GetCardbyId(int id)
+        public IActionResult GetByCategory(int categoryId)
         {
-            var data = _context.Cards
-          .Where(x => x.CategoryId == id)
-          .ToList();
-            return Ok(data);
+            var cards = _context.Cards
+                .Where(c => c.CategoryId == categoryId)
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Title,
+                    c.ShortDescription,
+                    c.Price,
+                    c.ImageUrl,
+                    c.RarityBadge,
+                    c.IsHot,
+                    c.IsFavorite,
+                    Category = new
+                    {
+                        c.Category.Id,
+                        c.Category.Name
+                    }
+                })
+                .ToList();
+
+            return Ok(cards);
         }
     }
 }
